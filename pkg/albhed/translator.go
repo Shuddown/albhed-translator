@@ -1,8 +1,6 @@
-package main
-
-import (
-	"strings"
-)
+// Package albhed exposes a simple Translate function to convert between English/Hiragana to Al Bhed and vice versa
+// pkg/albhed/translator.go
+package albhed
 
 type (
 	Lang      byte
@@ -13,15 +11,6 @@ const (
 	Albhed Lang = iota
 	Eng
 	Jap
-)
-
-const (
-	englishToAlbhedTable = "YPLTAVKREZGMSHUBXNCDIJFQOW"
-	albhedToEnglishTable = "EPSTIWKNUVGCLRYBXHMDOFZQAJ"
-	asciiA               = ('A')
-	asciiZ               = ('Z')
-	asciia               = ('a')
-	asciiz               = ('z')
 )
 
 func albhedEnglishConverter(r rune, from Lang) rune {
@@ -58,18 +47,6 @@ func albhedEnglishConverter(r rune, from Lang) rune {
 	return translated
 }
 
-const (
-	unicodeHiraganaStart = ('ぁ')
-	unicodeHiraganaEnd   = ('ゟ')
-	unicodeKatakanaStart = ('ァ')
-	unicodeKatakanaEnd   = ('ヿ')
-)
-
-var (
-	hiraganaAlbhedTable []rune = []rune("ァワィミゥフェネォトアダチジルヅテデヨゾラバキギヌブヘゲホボサガヒビッユグセベソゴハシスメオマザプリヂペクズパケゼポロドピヤイツレコャタュヲョモナニウエノゎカゐゑムンゔゕゖ゙゚゛゜ゝゞゟ")
-	katakanaAlbhedTable []rune = []rune("ぁかぃみぅるぇれぉのわだしじふづへぜもどたばにぎぬぶてべとごやがきびっむぐけげおぼらりすえろなざぷちぢぽうずぱせでぴそぞぺはいをねよゃまゅつょこさひくめほヮあヰヱゆんヴヵヶヷヸヹヺ・ーヽヾヿ")
-)
-
 func hiraganaAlbhedConverter(r rune, from Lang) rune {
 	if r < unicodeHiraganaStart || r > unicodeHiraganaEnd {
 		return r
@@ -97,8 +74,7 @@ func albhedHiraganaConverter(r rune, from Lang) rune {
 }
 
 func Translate(input string, from, to Lang) string {
-	output := strings.Builder{}
-	output.Grow(len(input))
+	output := make([]rune, len(input))
 	var convert converter
 
 	switch from {
@@ -113,9 +89,10 @@ func Translate(input string, from, to Lang) string {
 			convert = albhedHiraganaConverter
 		}
 	}
-
+	i := 0
 	for _, r := range input {
-		output.WriteRune(convert(r, from))
+		output[i] = convert(r, from)
+		i++
 	}
-	return output.String()
+	return string(output)
 }
